@@ -36,7 +36,7 @@ var validObjectID = regexp.MustCompile(`^[a-z0-9][a-z0-9_]*$`)
 
 var entityDomains = map[string]string{
 	"climate": "climate", "room_temperature": "sensor", "outdoor_temperature": "sensor", "energy_wh": "sensor",
-	"fan": "select", "air_direction": "select", "swing": "select", "vertical": "select", "horizontal": "select",
+	"fan_strength": "number", "air_direction": "select", "swing": "select", "vertical": "select", "horizontal": "select",
 }
 
 func (d *unit) entityID(key string) string {
@@ -89,6 +89,9 @@ func readOptions(path string) (options, error) {
 			d.Model = "MAC-568IF-E"
 		}
 		for key, entityID := range d.EntityIDs {
+			if key == "fan" {
+				continue // Accept the old select override during upgrades.
+			}
 			domain, objectID, ok := strings.Cut(entityID, ".")
 			if !ok || domain != entityDomains[key] || !validObjectID.MatchString(objectID) {
 				return config, fmt.Errorf("device %s has an invalid %s entity ID", d.ID, key)

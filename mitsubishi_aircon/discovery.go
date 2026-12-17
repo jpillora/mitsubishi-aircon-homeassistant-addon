@@ -23,7 +23,6 @@ type control struct {
 }
 
 var controls = []control{
-	{"fan", "Air flow rate setting", aircon.Fan},
 	{"air_direction", "Automatic control of air flow direction setting", aircon.AirDirection},
 	{"swing", "Automatic swing of air flow setting", aircon.Swing},
 	{"vertical", "Air flow direction vertical setting", aircon.Vertical},
@@ -86,12 +85,6 @@ func (d *unit) discovery(prefix string) map[string]discoveryConfig {
 			climate["temperature_state_topic"] = stateTopic
 			climate["temperature_state_template"] = "{{ value_json.setpoint }}"
 		}
-		if canWrite(aircon.Fan) {
-			climate["fan_modes"] = aircon.Choices(aircon.Fan)
-			climate["fan_mode_command_topic"] = base + "/set/fan"
-			climate["fan_mode_state_topic"] = stateTopic
-			climate["fan_mode_state_template"] = settingTemplate(aircon.Fan)
-		}
 		if canWrite(aircon.Vertical) && canWrite(aircon.AirDirection) {
 			climate["swing_modes"] = append([]string{"auto-vert"}, aircon.Choices(aircon.Vertical)...)
 			climate["swing_mode_command_topic"] = base + "/set/climate_swing"
@@ -105,6 +98,13 @@ func (d *unit) discovery(prefix string) map[string]discoveryConfig {
 			climate["swing_horizontal_mode_state_template"] = settingTemplate(aircon.Horizontal)
 		}
 		entity("climate", "climate", nil, climate)
+	}
+	if canWrite(aircon.Fan) {
+		entity("number", "fan_strength", "Fan strength", discoveryConfig{
+			"min": 0, "max": 100, "step": 1, "mode": "slider", "unit_of_measurement": "%", "icon": "mdi:fan",
+			"command_topic": base + "/set/fan_strength", "state_topic": stateTopic,
+			"value_template": "{{ value_json.fan_strength }}",
+		})
 	}
 	for _, metric := range measurements {
 		if canRead(metric.epc) {
@@ -133,6 +133,7 @@ type climateState struct {
 	aircon.State
 	Action       string `json:"action"`
 	ClimateSwing string `json:"climate_swing"`
+	FanStrength  *int   `json:"fan_strength"`
 }
 
 func statePayload(state aircon.State) climateState {
@@ -140,7 +141,11 @@ func statePayload(state aircon.State) climateState {
 	if slices.Contains([]string{"auto", "auto-vert"}, state.Settings[aircon.AirDirection]) {
 		swing = "auto-vert"
 	}
-	return climateState{State: state, Action: climateAction(state), ClimateSwing: swing}
+	payload := climateState{State: state, Action: climateAction(state), ClimateSwing: swing}
+	if strength, valid := state.FanPercentage(); valid {
+		payload.FanStrength = &strength
+	}
+	return payload
 }
 
 func climateAction(state aircon.State) string {

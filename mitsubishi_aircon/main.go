@@ -149,6 +149,14 @@ func apply(ctx context.Context, client *aircon.Client, d *unit, cmd command) err
 			}
 			return client.SetTemperature(ctx, d.device, int(degrees))
 		}
+	case "fan_strength":
+		if canWrite(aircon.Fan) {
+			percent, err := strconv.ParseFloat(value, 64)
+			if err != nil || percent != math.Trunc(percent) || percent < 0 || percent > 100 {
+				return errors.New("expected a whole fan percentage between 0 and 100")
+			}
+			return client.SetFanPercentage(ctx, d.device, int(percent))
+		}
 	case "climate_swing":
 		if canWrite(aircon.AirDirection) && canWrite(aircon.Vertical) {
 			if value == "auto-vert" {

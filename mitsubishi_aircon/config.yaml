@@ -1,5 +1,5 @@
 name: Mitsubishi Electric ECHONET Lite
-version: "0.1.0"
+version: "0.2.0"
 slug: mitsubishi_aircon
 description: Local control and energy monitoring for Mitsubishi Electric air conditioners via MQTT discovery
 url: https://github.com/jpillora/mitsubishi-aircon-homeassistant-addon
@@ -31,6 +31,7 @@ schema:
         outdoor_temperature: str?
         energy_wh: str?
         fan: str?
+        fan_strength: str?
         air_direction: str?
         swing: str?
         vertical: str?

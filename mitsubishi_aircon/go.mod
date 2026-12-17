@@ -4,7 +4,7 @@ go 1.25
 
 require (
 	github.com/eclipse/paho.mqtt.golang v1.5.1
-	github.com/jpillora/mitsubishi-aircon-go-sdk v0.1.0
+	github.com/jpillora/mitsubishi-aircon-go-sdk v0.2.0
 )
 
 require (
