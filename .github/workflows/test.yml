@@ -1,0 +1,23 @@
+name: Test and build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mitsubishi_aircon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: mitsubishi_aircon/go.mod
+          cache-dependency-path: mitsubishi_aircon/go.sum
+      - run: go test -race ./...
+      - run: go vet ./...
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: mitsubishi_aircon
+          platforms: linux/amd64,linux/arm64
